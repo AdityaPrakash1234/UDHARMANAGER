@@ -53,7 +53,7 @@ def create_transaction(session: Session, shop_id: uuid.UUID, actor_user_id: uuid
             ShopCustomer.id == data["shop_customer_id"],
             ShopCustomer.shop_id == shop_id,
         )
-        .with_for_update()
+        .with_for_update(of=ShopCustomer)
     ).scalar_one_or_none()
 
     if customer is None:
@@ -173,7 +173,7 @@ def edit_transaction(
         .join(ShopCustomer, Transaction.shop_customer_id == ShopCustomer.id)
         .options(joinedload(Transaction.shop_customer).joinedload(ShopCustomer.shop))
         .where(Transaction.id == transaction_id, ShopCustomer.shop_id == shop_id)
-        .with_for_update()
+        .with_for_update(of=Transaction)
     ).scalar_one_or_none()
 
     if tx is None:
@@ -239,7 +239,7 @@ def soft_delete_transaction(
         .join(ShopCustomer, Transaction.shop_customer_id == ShopCustomer.id)
         .options(joinedload(Transaction.shop_customer).joinedload(ShopCustomer.shop))
         .where(Transaction.id == transaction_id, ShopCustomer.shop_id == shop_id)
-        .with_for_update()
+        .with_for_update(of=Transaction)
     ).scalar_one_or_none()
 
     if tx is None:
