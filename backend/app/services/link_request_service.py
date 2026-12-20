@@ -127,8 +127,8 @@ def review_link_request(
             joinedload(LedgerLinkRequest.customer_user),
         )
         .where(LedgerLinkRequest.id == request_id, ShopCustomer.shop_id == shop_id)
-        .with_for_update()
-    ).scalar_one_or_none()
+.with_for_update(of=LedgerLinkRequest)
+).scalar_one_or_none()
 
     if link_req is None:
         raise APIError("Link request not found.", status_code=404, code="LINK_REQUEST_NOT_FOUND")
